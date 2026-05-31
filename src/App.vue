@@ -106,7 +106,7 @@
           <v-col cols="12" md="4" class="mb-4 mb-md-0">
             <div class="text-body-2 font-weight-bold mb-2">{{ t.app.footer.emergency }}</div>
             <v-btn
-              href="https://wa.me/917449215257"
+              :href="`https://wa.me/${store.contacts.secretaryPhone}`"
               target="_blank"
               color="amber"
               variant="elevated"

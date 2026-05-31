@@ -57,9 +57,24 @@
             </div>
 
             <!-- Description -->
-            <p class="text-body-1 bg-grey-lighten-4 pa-4 rounded-lg border-l-4 border-maroon mb-4 line-clamp-3">
-              "{{ item.description }}"
+            <p class="text-body-1 bg-grey-lighten-4 pa-4 rounded-lg border-l-4 border-maroon mb-2" style="white-space: pre-line;">
+              {{ getDescriptionText(item) }}
             </p>
+            <div v-if="item.description && item.description.length > 180" class="mb-4">
+              <v-btn
+                variant="text"
+                color="primary"
+                size="small"
+                class="font-weight-bold px-0 text-caption text-decoration-none"
+                style="height: auto;"
+                @click="toggleExpand(item.id)"
+              >
+                <v-icon left size="16" class="mr-1">
+                  {{ isExpanded(item.id) ? 'mdi-chevron-up' : 'mdi-chevron-down' }}
+                </v-icon>
+                {{ isExpanded(item.id) ? (lang === 'ta' ? 'குறைவாகக் காட்டு' : 'See Less') : (lang === 'ta' ? 'மேலும் காண்க' : 'See More') }}
+              </v-btn>
+            </div>
 
             <!-- Photo Preview (If Available) -->
             <div v-if="item.photoUrl && item.photoUrl.startsWith('http')" class="mb-4">
@@ -96,19 +111,35 @@
               <div class="text-body-2 text-dark">{{ item.adminRemarks }}</div>
             </v-alert>
           </div>
+          <!-- Card Bottom Bar: Upvote & Share Buttons -->
+          <div class="pt-4 border-t border-grey-lighten-3 d-flex align-items-center justify-space-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <v-btn
+                :color="isUpvoted(item.id) ? 'success' : 'amber'"
+                :variant="isUpvoted(item.id) ? 'tonal' : 'elevated'"
+                class="font-weight-bold rounded-pill px-4 py-1"
+                :class="{ 'text-maroon': !isUpvoted(item.id) }"
+                size="small"
+                @click="handleUpvote(item.id)"
+                :disabled="isUpvoted(item.id)"
+              >
+                <v-icon left :color="isUpvoted(item.id) ? 'success' : 'primary'" class="mr-1">
+                  {{ isUpvoted(item.id) ? 'mdi-thumb-up-outline' : 'mdi-thumb-up' }}
+                </v-icon>
+                {{ isUpvoted(item.id) ? t.dashboard.list.upvotedBtn : t.dashboard.list.upvoteBtn }} ({{ item.upvotes }})
+              </v-btn>
 
-          <!-- Card Bottom Bar: Upvote Button -->
-          <div class="pt-4 border-t border-grey-lighten-3 d-flex align-items-center justify-space-between">
-            <v-btn
-              color="amber"
-              variant="elevated"
-              class="font-weight-bold text-maroon rounded-pill px-4 py-1"
-              size="small"
-              @click="handleUpvote(item.id)"
-            >
-              <v-icon left color="primary" class="mr-1">mdi-thumb-up</v-icon>
-              {{ t.dashboard.list.upvoteBtn }} ({{ item.upvotes }})
-            </v-btn>
+              <v-btn
+                color="green-darken-1"
+                variant="outlined"
+                class="font-weight-bold rounded-pill px-3 py-1"
+                size="small"
+                @click="shareOnWhatsApp(item)"
+              >
+                <v-icon left class="mr-1">mdi-whatsapp</v-icon>
+                {{ lang === 'ta' ? 'பகிர்' : 'Share' }}
+              </v-btn>
+            </div>
 
             <div class="text-caption text-secondary font-weight-bold">
               {{ t.app.ward }}
@@ -140,6 +171,8 @@ export default {
     return {
       imageModal: false,
       activeImageUrl: "",
+      upvotedIds: JSON.parse(localStorage.getItem('tvk_upvoted_ids') || '[]'),
+      expandedCardIds: [],
     };
   },
   computed: {
@@ -163,13 +196,44 @@ export default {
     },
   },
   methods: {
+    isExpanded(id) {
+      return this.expandedCardIds.includes(id);
+    },
+    toggleExpand(id) {
+      if (this.isExpanded(id)) {
+        this.expandedCardIds = this.expandedCardIds.filter(x => x !== id);
+      } else {
+        this.expandedCardIds.push(id);
+      }
+    },
+    getDescriptionText(item) {
+      const desc = item.description || "";
+      if (this.isExpanded(item.id) || desc.length <= 180) {
+        return `"${desc}"`;
+      }
+      return `"${desc.substring(0, 180)}..."`;
+    },
+    isUpvoted(id) {
+      return this.upvotedIds.includes(id);
+    },
     handleUpvote(id) {
+      if (this.isUpvoted(id)) return;
       this.store.upvote(id);
+      this.upvotedIds.push(id);
+      localStorage.setItem('tvk_upvoted_ids', JSON.stringify(this.upvotedIds));
+    },
+    shareOnWhatsApp(item) {
+      const shareUrl = `https://tvk155.myvetritamilnadu.org/dashboard`;
+      const text = this.lang === 'ta' 
+        ? `வணக்கம்! ராமாபுரம் 155-வது வட்ட த.வெ.க மக்கள் குறைதீர்வு மையத்தில் ஒரு புகார் பதிவு செய்யப்பட்டுள்ளது.\n\n*புகார் எண்:* ${item.complaintId}\n*வகை:* ${item.category}\n*இடம்:* ${item.street}\n\nஇந்த பிரச்சினைக்கு தீர்வு காண உடனே நீங்களும் ஆதரவு (Upvote) தெரிவிக்க கீழே உள்ள இணைப்பை சொடுக்கவும்:\n${shareUrl}`
+        : `Hello! A grievance has been registered on the Ramapuram Ward 155 TVK Citizen Center.\n\n*Complaint ID:* ${item.complaintId}\n*Category:* ${item.category}\n*Location:* ${item.street}\n\nTo support this issue and help expedite resolution, please click here:\n${shareUrl}`;
+      
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     },
     resetFilters() {
       this.store.selectedCategoryFilter = "All";
       this.store.selectedStatusFilter = "All";
-      this.store.selectedStreetFilter = "All";
+      this.store.selectedStreetFilter = [];
     },
     openImagePreview(url) {
       this.activeImageUrl = url;

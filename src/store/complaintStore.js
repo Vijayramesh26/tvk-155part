@@ -6,11 +6,16 @@ export const useComplaintStore = defineStore("complaint", {
     complaints: [],
     isLoading: false,
     errorMessage: "",
-    isAdminAuthenticated: false,
-    language: localStorage.getItem('tvk_155_lang') || 'ta',
+    isAdminAuthenticated: sessionStorage.getItem("tvk_admin_auth") === "true",
+    language: localStorage.getItem("tvk_155_lang") || "ta",
     selectedCategoryFilter: "All",
     selectedStatusFilter: "All",
-    selectedStreetFilter: "All",
+    selectedStreetFilter: [],
+    contacts: {
+      secretaryPhone: "917449215257",
+      secretaryPhoneFormatted: "+91 74492 15257",
+      secretaryEmail: "akashdk52@gmail.com",
+    },
   }),
 
   getters: {
@@ -23,8 +28,13 @@ export const useComplaintStore = defineStore("complaint", {
           state.selectedStatusFilter === "All" ||
           item.status === state.selectedStatusFilter;
         const matchStreet =
-          state.selectedStreetFilter === "All" ||
-          item.street === state.selectedStreetFilter;
+          !state.selectedStreetFilter ||
+          state.selectedStreetFilter.length === 0 ||
+          state.selectedStreetFilter.includes("All") ||
+          state.selectedStreetFilter.some((selected) => {
+            const cleanSelected = selected.split(" (")[0];
+            return item.street.includes(cleanSelected);
+          });
         return matchCat && matchStat && matchStreet;
       });
     },
@@ -60,11 +70,15 @@ export const useComplaintStore = defineStore("complaint", {
     async addComplaint(complaintData) {
       this.isLoading = true;
       try {
-        const id = "TVK-155-" + Math.floor(1000 + Math.random() * 9000);
-        await ComplaintServices.submitComplaint({
-          ...complaintData,
-          complaintId: id,
-        });
+        const nextIndex = this.complaints.length + 1;
+        const id = `TVK-155-${String(nextIndex).padStart(4, "0")}`;
+        await ComplaintServices.submitComplaint(
+          {
+            ...complaintData,
+            complaintId: id,
+          },
+          id,
+        );
         await this.fetchComplaints();
         return id;
       } catch (err) {
@@ -98,7 +112,8 @@ export const useComplaintStore = defineStore("complaint", {
         await ComplaintServices.updateComplaintRemarks(id, remarks);
         await this.fetchComplaints();
       } catch (err) {
-        this.errorMessage = "குறிப்புகளைப் புதுப்பிக்க முடியவில்லை: " + err.message;
+        this.errorMessage =
+          "குறிப்புகளைப் புதுப்பிக்க முடியவில்லை: " + err.message;
       }
     },
 
@@ -118,6 +133,7 @@ export const useComplaintStore = defineStore("complaint", {
       const targetPass = import.meta.env.VITE_ADMIN_PASSCODE || "TVK155";
       if (passcode === targetPass) {
         this.isAdminAuthenticated = true;
+        sessionStorage.setItem("tvk_admin_auth", "true");
         return true;
       }
       return false;
@@ -125,6 +141,7 @@ export const useComplaintStore = defineStore("complaint", {
 
     logoutAdmin() {
       this.isAdminAuthenticated = false;
+      sessionStorage.removeItem("tvk_admin_auth");
     },
   },
 });

@@ -1,0 +1,16 @@
+{
+  "name": "தமிழக வெற்றிக் கழகம் | ராமாபுரம் 155",
+  "short_name": "TVK 155",
+  "description": "ராமாபுரம் 155-வது வட்டத்தின் மக்கள் குறைதீர்வு மற்றும் தொடர்பு மையம்.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FFD700",
+  "icons": [
+    {
+      "src": "/og-share.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg"
+    }
+  ]
+}

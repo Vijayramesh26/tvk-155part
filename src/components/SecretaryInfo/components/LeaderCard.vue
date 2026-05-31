@@ -48,7 +48,7 @@
             <div>
               <div class="font-weight-bold text-subtitle-1 text-maroon">{{ t.secretary.leader.phoneLabel }}</div>
               <div class="text-body-1 font-weight-bold text-dark">
-                +91 74492 15257
+                {{ store.contacts.secretaryPhoneFormatted }}
               </div>
             </div>
           </v-col>
@@ -58,7 +58,7 @@
             <div>
               <div class="font-weight-bold text-subtitle-1 text-maroon">{{ t.secretary.leader.emailLabel }}</div>
               <div class="text-body-2 font-weight-bold text-grey-darken-3">
-                akashdk52@gmail.com
+                {{ store.contacts.secretaryEmail }}
               </div>
             </div>
           </v-col>
@@ -67,7 +67,7 @@
         <!-- Direct Connect Buttons -->
         <div class="d-flex flex-wrap gap-3">
           <v-btn
-            href="https://wa.me/917449215257"
+            :href="`https://wa.me/${store.contacts.secretaryPhone}`"
             target="_blank"
             color="success"
             variant="elevated"
@@ -79,7 +79,7 @@
           </v-btn>
 
           <v-btn
-            href="tel:+917449215257"
+            :href="`tel:${store.contacts.secretaryPhone}`"
             color="primary"
             variant="elevated"
             class="font-weight-black rounded-pill px-6 py-3"

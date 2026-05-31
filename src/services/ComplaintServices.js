@@ -122,6 +122,9 @@ export const ComplaintServices = {
       //  4: Problems / Issue (description)
       //  5: Category
       //  6: Priority
+      //  7: Status (New Column H)
+      //  8: Upvotes (New Column I)
+      //  9: AdminRemarks (New Column J)
       const dataRows = rows.slice(1); // skip header
 
       const complaints = dataRows.map((cols, index) => {
@@ -138,10 +141,9 @@ export const ComplaintServices = {
           description: val(4),
           category: val(5) || "General",
           priority: val(6) || "MEDIUM",
-          // These fields aren't in the form — default values
-          status: "PENDING",
-          upvotes: 0,
-          adminRemarks: "",
+          status: (val(7) || "PENDING").toUpperCase(),
+          upvotes: parseInt(val(8)) || 0,
+          adminRemarks: val(9) || "",
           createdAt: val(0) || new Date().toISOString(),
         };
       }).filter(Boolean);
@@ -201,8 +203,16 @@ export const ComplaintServices = {
   },
 
   // ─── Submit Complaint ────────────────────────────────────────────────
-  async submitComplaint(complaintData) {
-    const newId = "TVK-155-" + Math.floor(1000 + Math.random() * 9000);
+  async submitComplaint(complaintData, customId) {
+    let newId = customId;
+    if (!newId) {
+      const localComplaints = this.getLocalComplaints();
+      const sheetComplaints = sessionStorage.getItem("tvk_155_sheet_cache") 
+        ? JSON.parse(sessionStorage.getItem("tvk_155_sheet_cache")).data 
+        : [];
+      const nextIndex = sheetComplaints.length + localComplaints.length + 1;
+      newId = `TVK-155-${String(nextIndex).padStart(4, "0")}`;
+    }
     const newRecord = {
       id: newId,
       complaintId: newId,
@@ -214,7 +224,7 @@ export const ComplaintServices = {
     };
 
     // 1. Send to Google Forms (source of truth)
-    this.submitToGoogleForms(newRecord);
+    await this.submitToGoogleForms(newRecord);
 
     // 2. Save locally for immediate dashboard feedback
     const local = this.getLocalComplaints();

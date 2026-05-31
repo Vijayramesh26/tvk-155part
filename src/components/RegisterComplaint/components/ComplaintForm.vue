@@ -161,7 +161,23 @@
         </p>
 
         <v-alert color="amber" variant="tonal" class="mb-6 font-weight-bold text-maroon py-3">
-          {{ t.register.success.idLabel }} <span class="text-h6 font-weight-black ml-1">{{ generatedComplaintId }}</span>
+          <div class="d-flex align-center justify-center flex-wrap gap-2">
+            <span>{{ t.register.success.idLabel }}</span>
+            <span class="text-h6 font-weight-black">{{ generatedComplaintId }}</span>
+            <v-btn
+              size="x-small"
+              color="primary"
+              variant="elevated"
+              icon="mdi-content-copy"
+              class="ml-2 rounded-lg"
+              @click="copyToClipboard(generatedComplaintId)"
+            ></v-btn>
+            <v-fade-transition>
+              <v-chip v-if="copied" size="x-small" color="success" class="ml-1 font-weight-bold">
+                {{ lang === 'ta' ? 'நகலெடுக்கப்பட்டது!' : 'Copied!' }}
+              </v-chip>
+            </v-fade-transition>
+          </div>
         </v-alert>
 
         <p class="text-caption text-grey-darken-1 mb-6">
@@ -204,6 +220,7 @@ export default {
       valid: false,
       successDialog: false,
       generatedComplaintId: "",
+      copied: false,
       formData: {
         citizenName: "",
         phone: "",
@@ -377,9 +394,24 @@ export default {
         alert("Error: " + err.message);
       }
     },
+    sendToSecretaryWhatsApp(id, data) {
+      const secretaryPhone = this.store.contacts.secretaryPhone;
+      const text = this.lang === 'ta'
+        ? `வணக்கம் வட்டச் செயலாளர் ஆகாஷ் அண்ணே! ராமாபுரம் 155-வது வட்ட த.வெ.க மக்கள் குறைதீர்வு மையத்தில் எனது புகார் பதிவு செய்யப்பட்டுள்ளது.\n\n*புகார் பதிவு எண்:* ${id}\n*பெயர்:* ${data.citizenName}\n*வாட்ஸ்அப் எண்:* ${data.phone}\n*தெரு / பகுதி:* ${data.street}\n*பிரச்சினை வகை:* ${data.category}\n*முன்னுரிமை:* ${data.priority === 'HIGH' ? 'அவசரம் (High)' : data.priority === 'MEDIUM' ? 'நடுத்தரம் (Medium)' : 'குறைவு (Low)'}\n*விவரம்:* ${data.description}`
+        : `Hello Ward Secretary R. Akash! I have registered a grievance on the Ramapuram Ward 155 TVK Citizen Redressal Portal.\n\n*Tracking ID:* ${id}\n*Name:* ${data.citizenName}\n*WhatsApp No:* ${data.phone}\n*Street / Area:* ${data.street}\n*Category:* ${data.category}\n*Priority:* ${data.priority}\n*Description:* ${data.description}`;
+      
+      window.open(`https://api.whatsapp.com/send?phone=${secretaryPhone}&text=${encodeURIComponent(text)}`, '_blank');
+    },
     resetForm() {
       this.$refs.form.reset();
       this.formData.priority = "MEDIUM";
+    },
+    copyToClipboard(text) {
+      navigator.clipboard.writeText(text);
+      this.copied = true;
+      setTimeout(() => {
+        this.copied = false;
+      }, 2000);
     },
     closeSuccessDialog() {
       this.successDialog = false;

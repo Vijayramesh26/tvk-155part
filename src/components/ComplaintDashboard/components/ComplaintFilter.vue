@@ -48,6 +48,9 @@
             hide-details
             prepend-inner-icon="mdi-home-search"
             color="primary"
+            multiple
+            chips
+            closable-chips
           ></v-select>
         </v-col>
       </v-row>
@@ -125,7 +128,7 @@ export default {
     resetFilters() {
       this.store.selectedCategoryFilter = "All";
       this.store.selectedStatusFilter = "All";
-      this.store.selectedStreetFilter = "All";
+      this.store.selectedStreetFilter = [];
     },
   },
 };
