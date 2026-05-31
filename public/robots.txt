@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-portal
+
+# Sitemap Location
+Sitemap: https://tvk155.myvetritamilnadu.org/sitemap.xml
