@@ -215,8 +215,21 @@ export default {
         year: "numeric",
       });
     },
-    onStatusChange(id, newVal) {
-      this.store.updateStatus(id, newVal);
+    async onStatusChange(id, newVal) {
+      const complaint = this.complaints.find(c => c.id === id);
+      await this.store.updateStatus(id, newVal);
+      if (newVal === "RESOLVED" && complaint) {
+        this.sendResolvedWhatsApp(complaint);
+      }
+    },
+    sendResolvedWhatsApp(complaint) {
+      if (!complaint || !complaint.phone) return;
+      const cleanPhone = complaint.phone.replace(/\D/g, "");
+      const finalPhone = cleanPhone.startsWith("91") && cleanPhone.length > 10 ? cleanPhone : `91${cleanPhone}`;
+      const text = this.lang === "ta"
+        ? `வணக்கம் ${complaint.citizenName}! \n\nராமாபுரம் 155-வது வட்ட மக்கள் குறைதீர்வு மையத்தில் நீங்கள் பதிவு செய்த புகார் (${complaint.complaintId}) வெற்றிகரமாகத் தீர்க்கப்பட்டுள்ளது.\n\n*புகார் விவரம்:* ${complaint.description}\n\n*வட்டச் செயலாளர் தீர்வு அறிக்கை:* ${complaint.adminRemarks || 'நடவடிக்கை எடுக்கப்பட்டது.'}\n\nஉங்களுக்கு சேவை செய்வதில் மகிழ்ச்சி அடைகிறோம்!\n\nமிக்க நன்றி,\n*ஆர். ஆகாஷ்*\nவட்டச் செயலாளர், ராமாபுரம் 155-வது வட்டம்,\nதமிழக வெற்றிக் கழகம் (த.வெ.க).`
+        : `Hello ${complaint.citizenName}!\n\nYour grievance (${complaint.complaintId}) registered at the Ramapuram Ward 155 TVK Citizen Center has been successfully resolved.\n\n*Grievance Details:* ${complaint.description}\n\n*Action Report:* ${complaint.adminRemarks || 'Necessary action has been taken.'}\n\nHappy to serve you!\n\nThank you,\n*R. Akash*\nWard Secretary, Ramapuram Ward 155,\nTamilaga Vettri Kazhagam (TVK).`;
+      window.open(`https://api.whatsapp.com/send?phone=${finalPhone}&text=${encodeURIComponent(text)}`, "_blank");
     },
     onPriorityChange(id, newVal) {
       this.store.updatePriority(id, newVal);
