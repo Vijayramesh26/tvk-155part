@@ -26,6 +26,14 @@ const routes = [
     },
   },
   {
+    path: "/before-after",
+    name: "BeforeAfter",
+    component: () => import("../views/BeforeAfterView.vue"),
+    meta: {
+      title: "முன் / பின் பணி அறிக்கை | ராமாபுரம் 155 | TVK",
+    },
+  },
+  {
     path: "/admin",
     name: "AdminPortal",
     component: () => import("../views/AdminPortalView.vue"),

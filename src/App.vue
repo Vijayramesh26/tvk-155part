@@ -162,6 +162,7 @@ export default {
         { label: this.t.app.nav.register, shortLabel: this.t.app.nav.registerShort, route: "/", icon: "mdi-form-select" },
         { label: this.t.app.nav.dashboard, shortLabel: this.t.app.nav.dashboardShort, route: "/dashboard", icon: "mdi-view-dashboard" },
         { label: this.t.app.nav.secretary, shortLabel: this.t.app.nav.secretaryShort, route: "/secretary", icon: "mdi-account-star" },
+        { label: this.t.app.nav.beforeAfter, shortLabel: this.t.app.nav.beforeAfterShort, route: "/before-after", icon: "mdi-compare" },
       ];
     },
   },
